@@ -47,7 +47,13 @@ jobs:
           $win = @(Get-Printer -ErrorAction SilentlyContinue)
           $win | Format-Table Name, DriverName, PortName -AutoSize | Out-String | Write-Host
           Write-Host "== Rhino Printer (javax.print, Java embutido) =="
-          & ".\build\image\bin\java.exe" -cp ".\build\image\lib\*" br.com.pizzariarhino.printer.system.PrinterCheck
+          # a mesma aplicação que vai dentro do instalador (Java embutido + jars)
+          Get-ChildItem build -Directory | ForEach-Object { Write-Host "build\$($_.Name)" }
+          $app = Get-ChildItem build\jpackage -Directory -Recurse -Filter app | Where-Object { Test-Path (Join-Path $_.Parent.FullName "runtime\bin\java.exe") } | Select-Object -First 1
+          if (-not $app) { throw "Imagem do jpackage não encontrada em build\jpackage" }
+          $javaExe = Join-Path $app.Parent.FullName "runtime\bin\java.exe"
+          Write-Host "Usando $javaExe"
+          & $javaExe -cp "$($app.FullName)\*" br.com.pizzariarhino.printer.system.PrinterCheck
           $java = $LASTEXITCODE
           if ($win.Count -gt 0 -and $java -ne 0) { throw "O Windows tem $($win.Count) impressora(s), mas o Java embutido não achou nenhuma" }
           if ($win.Count -eq 0) { Write-Host "Este Windows do GitHub não tem impressoras instaladas: comparação ignorada" }
