@@ -40,6 +40,19 @@ jobs:
         shell: cmd
         run: gradlew.bat build packageExe --no-daemon
 
+      - name: Conferir se o Java embutido enxerga as impressoras do Windows
+        shell: pwsh
+        run: |
+          Write-Host "== Windows (Get-Printer) =="
+          $win = @(Get-Printer -ErrorAction SilentlyContinue)
+          $win | Format-Table Name, DriverName, PortName -AutoSize | Out-String | Write-Host
+          Write-Host "== Rhino Printer (javax.print, Java embutido) =="
+          & build\image\bin\java.exe -cp "build\image\lib\*" br.com.pizzariarhino.printer.system.PrinterCheck
+          $java = $LASTEXITCODE
+          if ($win.Count -gt 0 -and $java -ne 0) { throw "O Windows tem $($win.Count) impressora(s), mas o Java embutido não achou nenhuma" }
+          if ($win.Count -eq 0) { Write-Host "Este Windows do GitHub não tem impressoras instaladas: comparação ignorada" }
+          exit 0
+
       - name: Guardar o .exe
         uses: actions/upload-artifact@v4
         with:

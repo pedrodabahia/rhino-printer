@@ -73,7 +73,15 @@ public class PrinterService {
 
     /** Nomes das impressoras instaladas no Windows. */
     public List<String> windowsPrinters() {
-        return WindowsPrinterTransport.listPrinters();
+        try {
+            List<String> names = WindowsPrinterTransport.listPrinters();
+            // nomes de impressoras não são dados pessoais: ajudam o suporte a ver o que o Java enxerga
+            log.info("Impressoras do sistema encontradas: {} {}", names.size(), names);
+            return names;
+        } catch (RuntimeException e) {
+            log.error("Falha ao listar as impressoras do sistema", e);
+            return List.of();
+        }
     }
 
     /** Pasta onde o transporte de arquivo grava as comandas. */
