@@ -1,0 +1,23 @@
+AVISO DE PRIVACIDADE — RHINO PRINTER
+
+Quem é o controlador
+A Pizzaria Rhino é a controladora dos dados pessoais tratados por este programa, nos termos da Lei Geral de Proteção de Dados (Lei nº 13.709/2018).
+
+Quais dados são tratados
+Para cada pedido aceito pela loja, este computador recebe e imprime: nome do cliente, telefone, endereço de entrega (rua, número, complemento, bairro) ou local de retirada, forma de pagamento, itens, valor e observações do pedido.
+
+Para quê
+Exclusivamente para preparar e entregar o pedido: imprimir a comanda na cozinha/balcão, permitir a reimpressão e a consulta do que já foi impresso. Os dados não são usados para marketing nem compartilhados com terceiros por este programa.
+
+Por quanto tempo
+• A comanda completa fica guardada neste computador por {dias} dia(s).
+• Depois disso o registro é anonimizado: o nome vira iniciais, o telefone fica só com os 4 últimos dígitos, e o endereço, as observações e a comanda são apagados.
+• O registro anonimizado (número do pedido, data, tipo e total) é apagado após {diasAnonimo} dias.
+
+Segurança
+Os dados ficam só na pasta do usuário do Windows. A chave de acesso da impressora é guardada criptografada. Os logs e diagnósticos não contêm dados de clientes.
+
+Direitos do titular
+O cliente pode pedir acesso, correção, anonimização ou exclusão dos seus dados. A equipe da loja atende pela tela "Privacidade (LGPD)" deste programa, que permite exportar, anonimizar ou apagar os registros daquele cliente. Cada ação fica registrada num log de auditoria, sem os dados apagados.
+
+Dúvidas: fale com o responsável pela loja.

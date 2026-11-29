@@ -1,0 +1,130 @@
+/* Rhino Printer — cores da marca: vermelho #b3121a, vinho #6f0507, amarelo #ffe600, creme #fffaf0 */
+.root {
+    -rh-red: #b3121a;
+    -rh-wine: #6f0507;
+    -rh-yellow: #ffe600;
+    -rh-cream: #fffaf0;
+    -rh-ink: #2b1a1a;
+    -rh-muted: #7a6a66;
+    -rh-line: #ecdcd0;
+    -fx-font-family: "Segoe UI", "Inter", "Helvetica Neue", sans-serif;
+    -fx-font-size: 13px;
+    -fx-background-color: -rh-cream;
+    -fx-text-fill: -rh-ink;
+    -fx-accent: -rh-red;
+    -fx-focus-color: -rh-red;
+    -fx-faint-focus-color: #b3121a22;
+}
+
+/* menu lateral */
+.sidebar {
+    -fx-background-color: linear-gradient(to bottom, -rh-wine, #4a0304);
+    -fx-padding: 22 14 16 14;
+    -fx-spacing: 6;
+    -fx-pref-width: 210;
+}
+.brand {
+    -fx-text-fill: -rh-yellow;
+    -fx-font-size: 30px;
+    -fx-font-weight: 900;
+}
+.brand-sub {
+    -fx-text-fill: #f3d9d0;
+    -fx-font-size: 11px;
+    -fx-padding: 0 0 14 0;
+}
+.nav-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #fbe9e4;
+    -fx-alignment: center-left;
+    -fx-padding: 10 12;
+    -fx-background-radius: 8;
+    -fx-font-size: 13.5px;
+    -fx-cursor: hand;
+}
+.nav-button:hover { -fx-background-color: #ffffff1a; }
+.nav-button:selected {
+    -fx-background-color: -rh-red;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+/* conteúdo */
+.content-scroll, .content-scroll > .viewport { -fx-background-color: -rh-cream; }
+.content { -fx-padding: 24 28; }
+.page-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -rh-wine;
+}
+
+.card {
+    -fx-background-color: white;
+    -fx-background-radius: 12;
+    -fx-border-color: -rh-line;
+    -fx-border-radius: 12;
+    -fx-padding: 16 18;
+    -fx-effect: dropshadow(gaussian, #6f050712, 10, 0, 0, 2);
+}
+.card-alert { -fx-border-color: -rh-red; -fx-border-width: 2; }
+.card-title {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -rh-muted;
+}
+.big-text { -fx-font-size: 16px; -fx-font-weight: bold; }
+.huge-number { -fx-font-size: 40px; -fx-font-weight: 900; -fx-text-fill: -rh-red; }
+.bold { -fx-font-weight: bold; }
+.hint { -fx-text-fill: -rh-muted; -fx-font-size: 12px; }
+.text-error { -fx-text-fill: -rh-red; -fx-font-weight: bold; }
+.text-ok { -fx-text-fill: #1f7a45; }
+.list-row { -fx-padding: 6 8; -fx-background-color: #fff6ee; -fx-background-radius: 6; }
+.paused-banner {
+    -fx-background-color: -rh-yellow;
+    -fx-text-fill: -rh-wine;
+    -fx-font-weight: bold;
+    -fx-padding: 6 10;
+    -fx-background-radius: 6;
+}
+
+/* etiquetas de status */
+.pill { -fx-padding: 4 12; -fx-background-radius: 999; -fx-font-weight: bold; }
+.pill-ok { -fx-background-color: #dff5e7; -fx-text-fill: #146c3a; }
+.pill-warn { -fx-background-color: #fff6b3; -fx-text-fill: #6b5600; }
+.pill-error { -fx-background-color: #fde0e0; -fx-text-fill: -rh-red; }
+.pill-neutral { -fx-background-color: #f1e9e3; -fx-text-fill: -rh-muted; }
+
+/* botões */
+.button {
+    -fx-background-color: white;
+    -fx-border-color: -rh-line;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 7 14;
+    -fx-cursor: hand;
+    -fx-text-fill: -rh-ink;
+}
+.button:hover { -fx-background-color: #fff3ea; }
+.button.primary { -fx-background-color: -rh-red; -fx-border-color: -rh-red; -fx-text-fill: white; -fx-font-weight: bold; }
+.button.primary:hover { -fx-background-color: -rh-wine; }
+.button.danger { -fx-text-fill: -rh-red; -fx-border-color: -rh-red; }
+.button.danger:hover { -fx-background-color: #fde0e0; }
+
+.form-label { -fx-text-fill: -rh-muted; }
+.text-field, .combo-box, .date-picker, .spinner, .password-field { -fx-background-radius: 6; }
+.ticket {
+    -fx-font-family: "Consolas", "Courier New", monospace;
+    -fx-font-size: 12.5px;
+}
+.table-view { -fx-background-radius: 8; -fx-border-color: -rh-line; -fx-border-radius: 8; }
+.table-view .column-header { -fx-background-color: #fff3ea; }
+.table-row-cell:selected { -fx-background-color: -rh-red; }
+.table-row-cell:selected .text { -fx-fill: white; }
+
+/* assistente */
+.wizard { -fx-background-color: -rh-cream; }
+.wizard-header { -fx-background-color: -rh-wine; -fx-padding: 18 24; }
+.wizard-header .page-title { -fx-text-fill: white; }
+.wizard-header .hint { -fx-text-fill: #f3d9d0; }
+.wizard-body { -fx-padding: 22 26; }
+.wizard-footer { -fx-padding: 12 24; -fx-border-color: -rh-line transparent transparent transparent; }

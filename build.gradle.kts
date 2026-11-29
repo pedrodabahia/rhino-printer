@@ -1,0 +1,104 @@
+/*
+ * Rhino Printer — impressão automática das comandas da Pizzaria Rhino.
+ *
+ *   ./gradlew build        compila e roda os testes
+ *   ./gradlew run          abre a aplicação (use -Pdev para gravar as comandas em .txt, sem impressora)
+ *   ./gradlew packageExe   gera build/dist/RhinoPrinter-Setup-<versão>.exe (só no Windows, com WiX instalado)
+ */
+
+plugins {
+    application
+    id("org.openjfx.javafxplugin") version "0.1.0"
+    id("org.beryx.runtime") version "1.13.1"
+}
+
+group = "br.com.pizzariarhino"
+version = "1.0.0"
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+repositories { mavenCentral() }
+
+javafx {
+    version = "21.0.5"
+    modules = listOf("javafx.controls")
+}
+
+dependencies {
+    implementation("com.fasterxml.jackson.core:jackson-databind:2.18.2")
+    implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.18.2")
+    implementation("org.xerial:sqlite-jdbc:3.47.1.0")
+    implementation("net.java.dev.jna:jna-platform:5.15.0")
+    implementation("org.slf4j:slf4j-api:2.0.16")
+    implementation("ch.qos.logback:logback-classic:1.5.12")
+
+    testImplementation(platform("org.junit:junit-bom:5.11.3"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+application {
+    mainClass = "br.com.pizzariarhino.printer.Launcher"
+    applicationName = "RhinoPrinter"
+}
+
+tasks.withType<JavaCompile>().configureEach {
+    options.encoding = "UTF-8"
+    options.release = 21
+}
+
+tasks.test {
+    useJUnitPlatform()
+    systemProperty("file.encoding", "UTF-8")
+}
+
+tasks.named<JavaExec>("run") {
+    // -Pdev: dados em ./dev-data e impressora "arquivo" (comandas em .txt)
+    if (project.hasProperty("dev")) {
+        systemProperty("rhino.dataDir", layout.projectDirectory.dir("dev-data").asFile.absolutePath)
+        systemProperty("rhino.dev", "true")
+    }
+}
+
+val appVersion = version.toString()
+
+/* Imagem com o Java embutido (jlink) + instalador .exe (jpackage + WiX). */
+runtime {
+    options = listOf("--strip-debug", "--no-header-files", "--no-man-pages")
+    modules = listOf(
+        "java.base", "java.desktop", "java.net.http", "java.sql", "java.logging", "java.naming",
+        "java.management", "java.xml", "jdk.charsets", "jdk.crypto.ec", "jdk.localedata",
+        "jdk.unsupported", "jdk.zipfs",
+    )
+    jpackage {
+        imageName = "RhinoPrinter"
+        installerName = "RhinoPrinter-Setup"
+        installerType = "exe"
+        appVersion = appVersion
+        imageOptions = listOf(
+            "--icon", "src/main/packaging/rhino.ico",
+            "--vendor", "Pizzaria Rhino",
+            "--description", "Impressão automática das comandas",
+        )
+        installerOptions = listOf(
+            "--win-menu", "--win-menu-group", "Pizzaria Rhino",
+            "--win-shortcut", "--win-dir-chooser", "--win-per-user-install",
+            // mesmo UUID em todas as versões: reinstalar por cima atualiza (config e histórico ficam no %APPDATA%)
+            "--win-upgrade-uuid", "6f1d2c4e-8b3a-4d5f-9e21-b3121a6f0507",
+            "--vendor", "Pizzaria Rhino",
+            "--description", "Impressão automática das comandas",
+        )
+    }
+}
+
+/** Gera o instalador e copia para build/dist/RhinoPrinter-Setup-<versão>.exe. */
+tasks.register<Copy>("packageExe") {
+    group = "distribution"
+    description = "Gera build/dist/RhinoPrinter-Setup-$appVersion.exe (Windows + WiX)."
+    dependsOn("jpackage")
+    from(layout.buildDirectory.dir("jpackage")) { include("*.exe") }
+    into(layout.buildDirectory.dir("dist"))
+    rename { "RhinoPrinter-Setup-$appVersion.exe" }
+}
