@@ -3,7 +3,7 @@ package br.com.pizzariarhino.printer.config;
 /** Como as comandas chegam à impressora. */
 public enum PrinterMode {
     /** Impressora instalada no Windows (USB, por exemplo), via spooler. */
-    WINDOWS("Impressora do Windows"),
+    WINDOWS("USB (impressora instalada no Windows)"),
     /** Impressora de rede, por socket TCP (porta 9100). */
     NETWORK("Impressora de rede (IP)"),
     /** Grava as comandas em .txt: para testar sem impressora. */

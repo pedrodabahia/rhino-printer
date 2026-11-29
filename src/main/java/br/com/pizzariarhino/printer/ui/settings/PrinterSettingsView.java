@@ -33,10 +33,8 @@ public class PrinterSettingsView implements View {
         save.setOnAction(e -> save());
         Button test = new Button("Imprimir página de teste");
         test.setOnAction(e -> testPage());
-        Button refresh = new Button("Atualizar lista de impressoras");
-        refresh.setOnAction(e -> onShow());
         result.setVisible(false);
-        root.getChildren().addAll(new Card("Quando imprimir", trigger), printerCard, new Card("Comanda", options), new HBox(10, save, test, refresh, result));
+        root.getChildren().addAll(new Card("Quando imprimir", trigger), printerCard, new Card("Comanda", options), new HBox(10, save, test, result));
     }
 
     @Override
@@ -51,7 +49,7 @@ public class PrinterSettingsView implements View {
 
     @Override
     public void onShow() {
-        printerForm = new PrinterForm(ctx.printer().windowsPrinters());
+        printerForm = new PrinterForm(ctx.printer()::windowsPrinters);
         printerCard.getChildren().setAll(printerCard.getChildren().getFirst(), printerForm);
         Settings s = ctx.settings().get();
         printerForm.load(s);

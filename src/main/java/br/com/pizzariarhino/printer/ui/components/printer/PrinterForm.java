@@ -5,6 +5,7 @@ import br.com.pizzariarhino.printer.config.PrinterMode;
 import br.com.pizzariarhino.printer.config.Settings;
 import br.com.pizzariarhino.printer.ui.components.Forms;
 import javafx.collections.FXCollections;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.TextField;
@@ -13,6 +14,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * Escolha da impressora (Windows, rede ou arquivo), largura da bobina e página de código.
@@ -41,20 +43,29 @@ public class PrinterForm extends VBox {
     private final HBox windowsRow;
     private final HBox networkRow;
 
-    public PrinterForm(List<String> windowsPrinters) {
+    private final Supplier<List<String>> printerLister;
+    private final javafx.scene.control.Label noPrinters = Forms.hint("Nenhuma impressora instalada no Windows. "
+            + "Instale o driver da impressora (para Epson: \"EPSON Advanced Printer Driver\" do seu modelo) "
+            + "e clique em \"Atualizar lista\".");
+
+    /** @param printerLister lê as impressoras instaladas no Windows (chamado de novo em "Atualizar lista") */
+    public PrinterForm(Supplier<List<String>> printerLister) {
         super(10);
-        windowsPrinter.setItems(FXCollections.observableArrayList(windowsPrinters));
-        windowsPrinter.setPromptText(windowsPrinters.isEmpty() ? "Nenhuma impressora instalada" : "Escolha…");
+        this.printerLister = printerLister;
         windowsPrinter.setMaxWidth(Double.MAX_VALUE);
+        Button refresh = new Button("Atualizar lista");
+        refresh.setOnAction(e -> refreshPrinters());
+        refreshPrinters();
         host.setPromptText("ex.: 192.168.0.50");
         port.setEditable(true);
         port.setPrefWidth(110);
 
-        windowsRow = new HBox(8, windowsPrinter);
+        HBox.setHgrow(windowsPrinter, javafx.scene.layout.Priority.ALWAYS);
+        windowsRow = new HBox(8, windowsPrinter, refresh);
         networkRow = new HBox(8, host, port);
         GridPane g = Forms.grid();
         Forms.row(g, "Tipo", mode);
-        Forms.row(g, "Impressora", new VBox(windowsRow, networkRow));
+        Forms.row(g, "Impressora", new VBox(6, windowsRow, noPrinters, networkRow));
         Forms.row(g, "Largura da bobina", width);
         Forms.row(g, "Página de código", codePage);
         getChildren().addAll(g, Forms.hint("Se os acentos saírem errados, troque a página de código (CP850 ou CP860) "
@@ -62,8 +73,23 @@ public class PrinterForm extends VBox {
         mode.valueProperty().addListener((o, a, m) -> toggleRows(m));
     }
 
+    /** Relê as impressoras do Windows (ex.: depois de instalar o driver), mantendo a escolhida se ainda existir. */
+    private void refreshPrinters() {
+        String current = windowsPrinter.getValue();
+        List<String> names = printerLister.get();
+        windowsPrinter.setItems(FXCollections.observableArrayList(names));
+        windowsPrinter.setPromptText(names.isEmpty() ? "Nenhuma impressora encontrada" : "Escolha a impressora…");
+        if (current != null && names.contains(current)) windowsPrinter.setValue(current);
+        boolean empty = names.isEmpty() && mode.getValue() == PrinterMode.WINDOWS;
+        noPrinters.setVisible(empty);
+        noPrinters.setManaged(empty);
+    }
+
     private void toggleRows(PrinterMode m) {
         boolean win = m == PrinterMode.WINDOWS;
+        boolean empty = win && windowsPrinter.getItems().isEmpty();
+        noPrinters.setVisible(empty);
+        noPrinters.setManaged(empty);
         boolean net = m == PrinterMode.NETWORK;
         windowsRow.setVisible(win);
         windowsRow.setManaged(win);
@@ -98,7 +124,11 @@ public class PrinterForm extends VBox {
 
     /** Mensagem de erro se faltar algo; nulo se estiver tudo certo. */
     public String validate() {
-        if (mode.getValue() == PrinterMode.WINDOWS && windowsPrinter.getValue() == null) return "Escolha a impressora do Windows.";
+        if (mode.getValue() == PrinterMode.WINDOWS && windowsPrinter.getValue() == null) {
+            return windowsPrinter.getItems().isEmpty()
+                    ? "Nenhuma impressora instalada no Windows. Instale o driver da impressora e clique em \"Atualizar lista\"."
+                    : "Escolha a impressora na lista.";
+        }
         if (mode.getValue() == PrinterMode.NETWORK && (host.getText() == null || host.getText().isBlank())) {
             return "Informe o IP da impressora de rede.";
         }

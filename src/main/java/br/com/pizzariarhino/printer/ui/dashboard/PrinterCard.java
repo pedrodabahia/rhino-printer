@@ -40,7 +40,7 @@ class PrinterCard extends Card {
     private String describe() {
         var s = ctx.settings().get();
         String where = switch (s.printerMode) {
-            case WINDOWS -> s.windowsPrinterName == null ? "nenhuma escolhida" : s.windowsPrinterName;
+            case WINDOWS -> s.windowsPrinterName == null ? "nenhuma escolhida" : s.windowsPrinterName + " (USB)";
             case NETWORK -> s.networkHost + ":" + s.networkPort;
             case FILE -> "arquivo .txt (teste)";
         };

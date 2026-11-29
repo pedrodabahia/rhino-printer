@@ -42,7 +42,7 @@ public class PrinterStep implements WizardStep {
     @Override
     public void enter(Settings d) {
         this.draft = d;
-        form = new PrinterForm(ctx.printer().windowsPrinters());
+        form = new PrinterForm(ctx.printer()::windowsPrinters);
         form.load(d);
         trigger.set(d.printTrigger);
         Button test = new Button("Imprimir página de teste");
