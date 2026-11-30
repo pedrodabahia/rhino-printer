@@ -6,6 +6,8 @@
  *   ./gradlew packageExe   gera build/dist/RhinoPrinter-Setup-<versão>.exe (só no Windows, com WiX instalado)
  */
 
+import org.gradle.internal.os.OperatingSystem
+
 plugins {
     application
     id("org.openjfx.javafxplugin") version "0.1.0"
@@ -13,7 +15,7 @@ plugins {
 }
 
 group = "br.com.pizzariarhino"
-version = "1.0.1"
+version = "1.0.2"
 
 java {
     toolchain { languageVersion = JavaLanguageVersion.of(21) }
@@ -26,10 +28,35 @@ javafx {
     modules = listOf("javafx.controls")
 }
 
+/*
+ * O jar do SQLite traz bibliotecas nativas de todos os sistemas (~24 MB). Cada build leva só as do sistema
+ * em que roda: o .exe é gerado no Windows, então leva só as do Windows (~3 MB).
+ */
+val sqliteVersion = "3.47.1.0"
+val sqliteFull: Configuration by configurations.creating
+val sqliteNativeDir = OperatingSystem.current().let {
+    when {
+        it.isWindows -> "Windows"
+        it.isMacOsX -> "Mac"
+        else -> "Linux"
+    }
+}
+val sqliteSlim = tasks.register<Jar>("sqliteSlim") {
+    description = "sqlite-jdbc só com os nativos de $sqliteNativeDir"
+    archiveFileName = "sqlite-jdbc-$sqliteVersion-$sqliteNativeDir.jar"
+    destinationDirectory = layout.buildDirectory.dir("slim-libs")
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from({ zipTree(sqliteFull.singleFile) }) {
+        exclude { it.path.startsWith("org/sqlite/native/") && !it.path.startsWith("org/sqlite/native/$sqliteNativeDir/") }
+    }
+}
+
 dependencies {
     implementation("com.fasterxml.jackson.core:jackson-databind:2.18.2")
     implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.18.2")
-    implementation("org.xerial:sqlite-jdbc:3.47.1.0")
+    // SQLite sem os arquivos nativos dos outros sistemas (ver "sqliteSlim" abaixo)
+    sqliteFull("org.xerial:sqlite-jdbc:$sqliteVersion") { isTransitive = false }
+    implementation(files(sqliteSlim))
     implementation("net.java.dev.jna:jna-platform:5.15.0")
     implementation("org.slf4j:slf4j-api:2.0.16")
     implementation("ch.qos.logback:logback-classic:1.5.12")
@@ -66,7 +93,8 @@ val appVersion = version.toString()
 
 /* Imagem com o Java embutido (jlink) + instalador .exe (jpackage + WiX). */
 runtime {
-    options = listOf("--strip-debug", "--no-header-files", "--no-man-pages")
+    // só os idiomas usados (R$, datas em português) e módulos compactados: o Java embutido cai de ~117 para ~58 MB
+    options = listOf("--strip-debug", "--no-header-files", "--no-man-pages", "--include-locales=en,pt-BR", "--compress=zip-6")
     modules = listOf(
         "java.base", "java.desktop", "java.net.http", "java.sql", "java.logging", "java.naming",
         "java.management", "java.xml", "jdk.charsets", "jdk.crypto.ec", "jdk.localedata",
