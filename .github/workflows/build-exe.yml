@@ -59,6 +59,29 @@ jobs:
           if ($win.Count -eq 0) { Write-Host "Este Windows do GitHub não tem impressoras instaladas: comparação ignorada" }
           exit 0
 
+      - name: Conferir que o instalador abre o programa ao terminar
+        shell: pwsh
+        timeout-minutes: 8
+        run: |
+          $exe = (Get-ChildItem build\dist\*.exe | Select-Object -First 1).FullName
+          $data = Join-Path $env:APPDATA "RhinoPrinter"
+          $log = Join-Path $env:RUNNER_TEMP "install.log"
+          if (Test-Path $data) { Remove-Item $data -Recurse -Force }
+          Write-Host "Instalando $exe em modo silencioso"
+          $p = Start-Process $exe -ArgumentList "/qn", "/l*v", "`"$log`"" -Wait -PassThru
+          Write-Host "Instalador terminou com código $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { if (Test-Path $log) { Get-Content $log -Tail 80 }; throw "A instalação falhou" }
+          if (Test-Path $log) { Select-String -Path $log -Pattern "RhinoLaunchApp" | Select-Object -First 5 | ForEach-Object { Write-Host $_.Line } }
+          # o Launcher cria %APPDATA%\RhinoPrinter\logs logo ao abrir: prova de que o programa foi executado
+          $ok = $false
+          for ($i = 0; $i -lt 45; $i++) {
+            if ((Get-Process RhinoPrinter -ErrorAction SilentlyContinue) -or (Test-Path "$data\logs")) { $ok = $true; break }
+            Start-Sleep -Seconds 2
+          }
+          Get-Process RhinoPrinter -ErrorAction SilentlyContinue | Stop-Process -Force
+          if (-not $ok) { throw "O programa NÃO abriu depois da instalação" }
+          Write-Host "OK: o programa abriu sozinho depois da instalação"
+
       - name: Guardar o .exe
         uses: actions/upload-artifact@v4
         with:

@@ -159,6 +159,17 @@ configuração e histórico, que ficam no `%APPDATA%`.
 A pasta instalada cai de cerca de 145 MB para 77 MB (medido no Linux). O formato brasileiro (`R$ 1.234,50`, datas
 em português) foi conferido com o Java reduzido. Se precisar de outro idioma, inclua-o em `--include-locales`.
 
+### Abrir o programa ao terminar a instalação
+
+O jpackage não tem essa opção. A task `prepareWixResources`, que roda só no Windows antes do `jpackage`:
+
+1. extrai o modelo de instalador `main.wxs` do próprio JDK (com `jimage`);
+2. acrescenta uma ação que executa `RhinoPrinter.exe` depois da instalação (`NOT Installed AND NOT REMOVE`);
+3. grava o resultado em `build/wix-resources/`, que vai para o jpackage com `--resource-dir`.
+
+Se uma versão futura do JDK mudar o modelo, o build para com uma mensagem clara em vez de gerar um instalador errado.
+O GitHub Actions confere o resultado: instala o `.exe` em modo silencioso e falha se o programa não abrir sozinho.
+
 ### Outras tasks úteis
 
 | Task | O que faz |
@@ -185,6 +196,10 @@ em português) foi conferido com o Java reduzido. Se precisar de outro idioma, i
    código, que é pago.
 3. Ele instala em `%LOCALAPPDATA%\RhinoPrinter` (ou na pasta escolhida), cria atalho na área de trabalho e no menu
    Iniciar, no grupo "Pizzaria Rhino".
+4. **Ao terminar, o Rhino Printer abre sozinho**, no assistente na primeira vez. Isso também acontece ao instalar uma
+   versão nova por cima, mas não ao desinstalar nem ao reparar.
+
+Se o Windows **bloquear** o instalador ou o programa, veja [Windows bloqueando](#windows-bloqueando-o-instalador-ou-o-programa).
 
 ### Assistente de primeira configuração
 
@@ -468,8 +483,32 @@ Ainda sem teste automático: retenção agendada (`RetentionJob`), exportação 
 | Acentos errados | Troque a página de código (CP850 ↔ CP860) ou use ASCII |
 | Linhas quebrando | A largura não bate com a bobina: 48 colunas para 80 mm, 32 para 58 mm |
 | O ícone da bandeja não aparece | No Windows 11, olhe na setinha **^** perto do relógio. No Linux/GNOME é preciso a extensão AppIndicator |
-| Aviso "O Windows protegeu o computador" | **Mais informações → Executar assim mesmo** (instalador sem assinatura digital) |
+| Windows bloqueando o instalador ou o programa | Veja a seção abaixo |
 | Precisa mandar informações ao suporte | **Sobre → Exportar diagnóstico** |
+
+### Windows bloqueando o instalador ou o programa
+
+O instalador e o programa **não têm assinatura digital** (certificado de assinatura de código). Por isso o Windows
+desconfia de arquivos baixados da internet. Depende de qual proteção bloqueou:
+
+| Mensagem | Causa | O que fazer |
+| --- | --- | --- |
+| Tela azul **"O Windows protegeu o computador"** | SmartScreen | **Mais informações → Executar assim mesmo** |
+| "Este arquivo veio de outro computador e pode estar bloqueado" / nada acontece ao abrir | Arquivo marcado como baixado da internet | Botão direito no `.exe` → **Propriedades** → marque **Desbloquear** → OK |
+| **"Controle Inteligente de Aplicativos bloqueou…"** (*Smart App Control*, Windows 11) | Bloqueia todo programa sem assinatura, **sem** opção de executar mesmo assim | Só com assinatura digital, ou desligando em Segurança do Windows → Controle de aplicativos e navegador → Controle Inteligente de Aplicativos. **Depois de desligado, o Windows não deixa religar sem reinstalar** |
+| "Ameaça encontrada" / arquivo some (Microsoft Defender) | Falso positivo do antivírus com programa novo e sem assinatura | Segurança do Windows → Proteção contra vírus e ameaças → Histórico de proteção → **Permitir no dispositivo**. Também dá para enviar o arquivo à Microsoft como falso positivo |
+
+**Solução definitiva: assinar o instalador e o `RhinoPrinter.exe`** com um certificado de assinatura de código.
+Opções, da mais barata para a mais cara:
+
+- **Azure Trusted Signing** (Microsoft): assinatura mensal barata, mas exige validar a empresa e a disponibilidade
+  depende do país. Confira se atende CNPJ brasileiro.
+- **Certificado OV** de uma autoridade certificadora (Sectigo, DigiCert, Certum…): algumas centenas de reais por ano.
+  Desde 2023 vem num token USB ou num serviço em nuvem.
+
+Mesmo assinado, o SmartScreen pode avisar nas primeiras instalações, até o arquivo ganhar reputação. O
+*Smart App Control* e o Defender passam a aceitar. Com o certificado em mãos, a assinatura entra no GitHub Actions
+(`signtool` com o certificado guardado nos *secrets* do repositório).
 
 ---
 
@@ -482,5 +521,7 @@ Ainda sem teste automático: retenção agendada (`RetentionJob`), exportação 
   permite reinstalar sem perder nada. Para apagar, use **Privacidade → Apagar todo o histórico** antes de desinstalar,
   ou apague a pasta à mão.
 - **Início com o Windows** só funciona na versão instalada pelo `.exe`.
-- **Instalador sem assinatura digital:** o Windows mostra o aviso do SmartScreen na instalação.
+- **Instalador sem assinatura digital:** o Windows pode avisar ou bloquear (ver "Windows bloqueando…").
+- **Atualizar com o programa aberto:** como ele fica rodando na bandeja, o instalador da versão nova pode avisar que
+  há arquivos em uso. Feche-o antes pela bandeja (**Sair**). Ao terminar, o instalador abre a versão nova sozinho.
 - **Comanda impressa ao chegar** não indica que o pedido ainda não foi aceito.
