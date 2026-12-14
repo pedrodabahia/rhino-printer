@@ -125,7 +125,7 @@ val prepareWixResources = tasks.register("prepareWixResources") {
         val template = tmp.walkTopDown().firstOrNull { it.name == "main.wxs" }
             ?: error("main.wxs não encontrado no JDK em $home")
         val xml = template.readText()
-        check(xml.contains("</Product>") && xml.contains("\"INSTALLDIR\"")) {
+        check(xml.contains("</Product>") && xml.contains("[INSTALLDIR]")) {
             "O modelo main.wxs deste JDK mudou (sem </Product> ou INSTALLDIR): revise launchAfterInstall"
         }
         val dir = outDir.get().asFile.apply { mkdirs() }
